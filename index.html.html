@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A Little Love Game</title>
+<meta name="claude:search" content="A cute pink mini love game with two yes or no questions. Answer no and you die, answer yes twice and you get a blown kiss and a love message. Looks like a playful valentine quiz.">
+<style>
+:root{--bg:#ffe3ee;--card:#fff;--text:#7a1f45;--pink:#ff5c8d;--pink2:#ff8fb1;--dead:#3a2a35;--shadow:rgba(255,92,141,.35);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a1020;--card:#3b1a2c;--text:#ffd6e5;--pink:#ff6b99;--pink2:#c94a74;--dead:#150a10;--shadow:rgba(255,107,153,.3)}}
+:root[data-theme="dark"]{--bg:#2a1020;--card:#3b1a2c;--text:#ffd6e5;--pink:#ff6b99;--pink2:#c94a74;--dead:#150a10;--shadow:rgba(255,107,153,.3)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:"Quicksand","Trebuchet MS",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:background .5s}
+body.dead{background:var(--dead)}
+.card{background:var(--card);border-radius:28px;padding:36px 28px;width:min(92vw,420px);text-align:center;box-shadow:0 12px 40px var(--shadow);position:relative;z-index:2}
+.emoji{font-size:72px;line-height:1;display:block;animation:bob 2s ease-in-out infinite}
+h1{font-size:28px;margin:18px 0 6px}
+p{margin:0 0 20px;opacity:.8}
+.btns{display:flex;gap:14px;justify-content:center}
+button{font:inherit;font-weight:700;font-size:20px;border:0;border-radius:999px;padding:12px 30px;cursor:pointer;color:#fff;background:var(--pink);box-shadow:0 5px 0 var(--pink2);transition:transform .1s}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--pink2)}
+button.no{background:#9a8a92;box-shadow:0 5px 0 #6f6269}
+.hidden{display:none}
+.step{font-size:13px;letter-spacing:.1em;text-transform:uppercase;opacity:.6;margin-bottom:6px}
+.shake{animation:shake .5s}
+.float{position:fixed;bottom:-40px;font-size:24px;animation:rise linear forwards;z-index:1;pointer-events:none}
+.kiss{font-size:110px;display:block;animation:pop .8s ease-out}
+.blow{position:fixed;left:50%;top:45%;font-size:44px;z-index:3;pointer-events:none;animation:blow 2.2s ease-out forwards}
+@keyframes bob{50%{transform:translateY(-8px) rotate(4deg)}}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+@keyframes rise{to{transform:translateY(-115vh) rotate(25deg);opacity:0}}
+@keyframes pop{0%{transform:scale(.2) rotate(-20deg)}70%{transform:scale(1.2) rotate(8deg)}100%{transform:scale(1)}}
+@keyframes blow{0%{transform:translate(-50%,0) scale(.5);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),-60vh) scale(1.6);opacity:0}}
+</style>
+</head>
+<body>
+<div class="card" id="card"></div>
+<script>
+var card=document.getElementById('card');
+function hearts(n,list){for(var i=0;i<n;i++){var h=document.createElement('div');h.className='float';h.textContent=list[Math.floor(Math.random()*list.length)];h.style.left=Math.random()*100+'vw';h.style.animationDuration=(4+Math.random()*4)+'s';h.style.animationDelay=(Math.random()*1.5)+'s';document.body.appendChild(h);setTimeout(function(x){x.remove()},9000,h)}}
+function ask(step,emoji,q,sub,onYes){
+  document.body.classList.remove('dead');
+  card.innerHTML='<div class="step">Question '+step+' of 2</div><span class="emoji">'+emoji+'</span><h1>'+q+'</h1><p>'+sub+'</p><div class="btns"><button id="y">Yes</button><button id="n" class="no">No</button></div>';
+  document.getElementById('y').onclick=onYes;
+  document.getElementById('n').onclick=die;
+}
+function die(){
+  document.body.classList.add('dead');
+  card.classList.add('shake');
+  card.innerHTML='<span class="emoji">💀</span><h1>You died</h1><p>That was the wrong answer…</p><div class="btns"><button id="again">Try again</button></div>';
+  setTimeout(function(){card.classList.remove('shake')},600);
+  document.getElementById('again').onclick=start;
+}
+function win(){
+  card.innerHTML='<span class="kiss">😘</span><h1>Tshewang loves you to OLO 💖</h1><p>Mwah! A kiss, just for you.</p><div class="btns"><button id="rep">Again</button></div>';
+  for(var i=0;i<14;i++){(function(i){setTimeout(function(){var b=document.createElement('div');b.className='blow';b.textContent=['💋','💖','💗','💕'][i%4];b.style.setProperty('--dx',(Math.random()*240-120)+'px');document.body.appendChild(b);setTimeout(function(){b.remove()},2300)},i*150)})(i)}
+  hearts(30,['💖','💗','💕','💘']);
+  document.getElementById('rep').onclick=start;
+}
+function start(){
+  ask(1,'🥺','Do you love me?','Be honest…',function(){
+    ask(2,'🥰','Are you happy with me?','Choose carefully…',win);
+  });
+}
+hearts(10,['🩷','💗','✨']);
+start();
+</script>
+</body>
+</html>
